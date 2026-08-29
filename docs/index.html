@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Job Tracker + CV Tailor — Usage Guide</title>
+<meta name="description" content="How to set up and use the Job Tracker + CV Tailor app: track applications and generate tailored CVs, cover letters, and outreach with Claude." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f5f6f8;
+    --surface: #ffffff;
+    --ink: #161a23;
+    --muted: #5b6273;
+    --line: #e3e6ec;
+    --accent: #2451e0;
+    --accent-ink: #ffffff;
+    --accent-soft: #e8edfd;
+    --warm: #b5540a;
+    --warm-soft: #fbeee0;
+    --good: #1f7a44;
+    --good-soft: #e4f4ea;
+    --code-bg: #10131a;
+    --code-ink: #dfe4f0;
+    --code-accent: #7fa1ff;
+    --shadow: 0 1px 2px rgba(20, 24, 38, 0.04), 0 8px 24px rgba(20, 24, 38, 0.05);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #12141a;
+      --surface: #1b1e27;
+      --ink: #edeff4;
+      --muted: #9ba1b0;
+      --line: #2a2e3a;
+      --accent: #7c98ff;
+      --accent-ink: #0c1226;
+      --accent-soft: #202a4a;
+      --warm: #e0954a;
+      --warm-soft: #3a2a17;
+      --good: #4fd287;
+      --good-soft: #14301f;
+      --code-bg: #0b0d12;
+      --code-ink: #dfe4f0;
+      --code-accent: #9db6ff;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    * { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 {
+    font-family: "Archivo", system-ui, sans-serif;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+    margin: 0;
+  }
+
+  code, .mono {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  a { color: var(--accent); }
+
+  .skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0;
+    background: var(--surface);
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 6px;
+    z-index: 100;
+  }
+  .skip-link:focus { left: 12px; top: 12px; }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* ---------- top bar ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, var(--paper) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .wordmark {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-family: "Archivo", sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+  }
+  .wordmark .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: inline-block;
+  }
+  .topbar nav {
+    display: flex;
+    gap: 20px;
+    font-size: 13.5px;
+  }
+  .topbar nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 500;
+  }
+  .topbar nav a:hover { color: var(--ink); }
+
+  /* ---------- layout ---------- */
+  main { max-width: 880px; margin: 0 auto; padding: 0 24px 96px; }
+
+  /* ---------- hero ---------- */
+  .hero {
+    padding: 56px 0 40px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+  }
+  .hero h1 { font-size: clamp(30px, 4.6vw, 44px); max-width: 16ch; margin-bottom: 16px; }
+  .hero p.lede {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 56ch;
+    margin: 0 0 28px;
+  }
+
+  .pill-flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 12.5px;
+  }
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    white-space: nowrap;
+  }
+  .pill-warm { background: var(--warm-soft); color: var(--warm); border-color: transparent; }
+  .pill-good { background: var(--good-soft); color: var(--good); border-color: transparent; }
+  .pill-accent { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+  .pill-flow .arrow { color: var(--muted); }
+
+  /* ---------- section shell ---------- */
+  section.step {
+    padding: 44px 0;
+    border-bottom: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 20px;
+  }
+  section.step:last-of-type { border-bottom: none; }
+
+  .step-num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-soft);
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step h2 { font-size: 22px; margin-bottom: 8px; }
+  .step .step-body { color: var(--ink); }
+  .step p { color: var(--muted); max-width: 62ch; }
+  .step p strong { color: var(--ink); }
+
+  /* ---------- code blocks ---------- */
+  .code-block {
+    background: var(--code-bg);
+    color: var(--code-ink);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 14px 0;
+    overflow-x: auto;
+    box-shadow: var(--shadow);
+  }
+  .code-block pre {
+    margin: 0;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    white-space: pre;
+  }
+  .code-block .comment { color: #7d879e; }
+  .code-block .cmd { color: var(--code-accent); }
+
+  /* ---------- lists ---------- */
+  .field-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 16px;
+    font-size: 13.5px;
+  }
+  .field-table th, .field-table td {
+    text-align: left;
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .field-table th {
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .field-table td.path { font-family: "IBM Plex Mono", monospace; font-size: 12.5px; }
+
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .check-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .check-card .check-num {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .check-card h3 { font-size: 14.5px; font-weight: 600; font-family: "IBM Plex Sans", sans-serif; margin: 4px 0 4px; }
+  .check-card p { font-size: 13px; margin: 0; color: var(--muted); }
+
+  .key-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .key-card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .key-card .tag {
+    display: inline-block;
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    margin-bottom: 10px;
+  }
+  .tag-server { background: var(--accent-soft); color: var(--accent); }
+  .tag-personal { background: var(--good-soft); color: var(--good); }
+  .key-card h3 { font-size: 15px; margin: 0 0 6px; font-family: "IBM Plex Sans", sans-serif; font-weight: 600; }
+  .key-card p { font-size: 13.5px; color: var(--muted); margin: 0; }
+
+  .callout {
+    margin-top: 16px;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--warm-soft);
+    border-left: 3px solid var(--warm);
+    font-size: 13.5px;
+    color: var(--ink);
+  }
+  .callout strong { color: var(--warm); }
+
+  footer {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 32px 24px 48px;
+    color: var(--muted);
+    font-size: 13px;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  footer .mono { font-family: "IBM Plex Mono", monospace; }
+
+  @media (max-width: 600px) {
+    section.step { grid-template-columns: 1fr; }
+    .step-num { width: 28px; height: 28px; font-size: 12px; }
+    .topbar nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#setup">Skip to guide</a>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <span class="wordmark"><span class="dot"></span>Job Tracker + CV Tailor</span>
+    <nav>
+      <a href="#setup">Setup</a>
+      <a href="#run">Run</a>
+      <a href="#track">Track</a>
+      <a href="#generate">Generate</a>
+      <a href="#keys">Claude Code</a>
+    </nav>
+  </div>
+</div>
+
+<main>
+  <section class="hero">
+    <span class="eyebrow">Usage guide</span>
+    <h1>Track applications, generate tailored materials, stay honest about the facts.</h1>
+    <p class="lede">
+      This app is a local job tracker with one extra step built in: for any job you haven't
+      applied to yet, it can draft a tailored CV, cover letter, LinkedIn messages, and an
+      application email — using only what's true in your own profile.
+    </p>
+    <div class="pill-flow">
+      <span class="pill pill-accent">+ Add job</span>
+      <span class="arrow">→</span>
+      <span class="pill pill-warm">Not applied</span>
+      <span class="arrow">→</span>
+      <span class="pill">Generate materials</span>
+      <span class="arrow">→</span>
+      <span class="pill pill-good">Applied</span>
+    </div>
+  </section>
+
+  <section class="step" id="setup">
+    <div class="step-num">01</div>
+    <div class="step-body">
+      <h2>Install and set up your profile</h2>
+      <p>Clone the repo, install dependencies, and create your master profile — the single
+      source of truth every generated document is built from.</p>
+      <div class="code-block"><pre><span class="comment"># install dependencies</span>
+<span class="cmd">npm install</span>
+
+<span class="comment"># copy the profile template, then fill it in with your real history</span>
+<span class="cmd">copy data\profile.example.json data\profile.json</span></pre></div>
+      <p><strong>Edit <code>data/profile.json</code></strong> with your real name, contact
+      details, skills, work experience, projects, and education. Nothing outside this file is
+      ever used as a source of fact when generating documents.</p>
+    </div>
+  </section>
+
+  <section class="step" id="run">
+    <div class="step-num">02</div>
+    <div class="step-body">
+      <h2>Run the app</h2>
+      <div class="code-block"><pre><span class="cmd">npm run dev</span></pre></div>
+      <p>Open <code>http://localhost:3000</code>. You'll land on the job tracker — empty at
+      first, with a search bar and an <strong>+ Add job</strong> button.</p>
+    </div>
+  </section>
+
+  <section class="step" id="track">
+    <div class="step-num">03</div>
+    <div class="step-body">
+      <h2>Track a job</h2>
+      <p>Click <strong>+ Add job</strong> and fill in what you know. Every job is saved as its
+      own file and starts in the <span class="pill pill-warm" style="padding:2px 8px;">Not applied</span> state.</p>
+      <table class="field-table">
+        <thead>
+          <tr><th>Field</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Company, role title *</td><td>Required — shown on every job card.</td></tr>
+          <tr><td>Location, URL</td><td>Optional; the URL becomes a "posting link" on the card.</td></tr>
+          <tr><td>Job description *</td><td>Paste the full posting — the more complete, the better the tailoring.</td></tr>
+          <tr><td>Notes</td><td>Optional — a referral contact, an angle you want emphasized.</td></tr>
+        </tbody>
+      </table>
+      <p style="margin-top:14px;">The search bar filters by company, role, and location as you type. Toggle
+      <strong>Mark applied</strong> any time — once applied, the generate panel hides itself for
+      that job.</p>
+    </div>
+  </section>
+
+  <section class="step" id="generate">
+    <div class="step-num">04</div>
+    <div class="step-body">
+      <h2>Generate tailored materials</h2>
+      <p>On any job still marked <strong>Not applied</strong>, click <strong>Generate</strong> to
+      open a panel with five checkboxes. Select any combination and generate them together.</p>
+      <div class="check-grid">
+        <div class="check-card"><span class="check-num">01</span><h3>Tailor CV</h3><p>Reorders and rephrases your real experience to match the posting.</p></div>
+        <div class="check-card"><span class="check-num">02</span><h3>Cover letter</h3><p>250–350 words, specific to the role and company.</p></div>
+        <div class="check-card"><span class="check-num">03</span><h3>LinkedIn connection</h3><p>A connection note, hard-capped at 200 characters.</p></div>
+        <div class="check-card"><span class="check-num">04</span><h3>LinkedIn full message</h3><p>An 80–130 word outreach message for a recruiter or hiring manager.</p></div>
+        <div class="check-card"><span class="check-num">05</span><h3>Email</h3><p>A complete application email with subject line and sign-off.</p></div>
+      </div>
+      <div class="callout"><strong>No invented facts.</strong> Every generator is instructed to
+      use only what's in <code>data/profile.json</code> — it will not fabricate employers,
+      dates, or metrics. Always proofread before sending.</div>
+      <p style="margin-top:16px;">Results appear inline with a <strong>Copy</strong> button, and
+      are also saved to disk:</p>
+      <table class="field-table">
+        <tbody>
+          <tr><td class="path">data/profile.json</td><td>Your master profile</td></tr>
+          <tr><td class="path">data/jobs/&lt;id&gt;.json</td><td>One file per tracked job</td></tr>
+          <tr><td class="path">output/&lt;id&gt;/*.md</td><td>Generated documents, overwritten on each run</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="step" id="keys">
+    <div class="step-num">05</div>
+    <div class="step-body">
+      <h2>Powered by Claude Code — no API key</h2>
+      <p>Generation doesn't call the Anthropic API directly. Instead, each document runs
+      <code>claude -p</code> as a one-shot, tool-free Claude Code session and reuses whatever
+      auth your <code>claude</code> CLI already has — your existing login, no separate key or
+      billing setup to manage.</p>
+      <div class="key-options">
+        <div class="key-card">
+          <span class="tag tag-server">Requirement</span>
+          <h3>Claude Code installed</h3>
+          <p>Install <a href="https://claude.com/claude-code">Claude Code</a> and make sure
+          <code>claude</code> is on your PATH — run <code>claude --version</code> to confirm.
+          The app checks this on load and shows a banner if it's missing.</p>
+        </div>
+        <div class="key-card">
+          <span class="tag tag-personal">How it runs</span>
+          <h3>Stateless, no tools</h3>
+          <p>Each generate call runs <code>claude -p --safe-mode --tools ""</code> — a fresh,
+          non-interactive session with no file or shell access, so it can only return text.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span class="mono">Job Tracker + CV Tailor</span>
+  <span>Built with Next.js · generation powered by Claude</span>
+</footer>
+
+</body>
+</html>

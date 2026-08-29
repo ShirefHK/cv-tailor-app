@@ -1,0 +1,7 @@
+node_modules/
+.next/
+tsconfig.tsbuildinfo
+data/profile.json
+data/jobs/*.json
+output/*
+!output/.gitkeep

@@ -1,0 +1,48 @@
+{
+  "name": "Your Name",
+  "title": "Your Current/Target Job Title",
+  "location": "City, Country",
+  "email": "you@example.com",
+  "phone": "+1 555 555 5555",
+  "linkedin": "https://linkedin.com/in/yourprofile",
+  "github": "https://github.com/yourhandle",
+  "website": "",
+  "summary": "2-4 sentence professional summary covering your experience level, domain, and what you're looking for.",
+  "skills": {
+    "languages": ["TypeScript", "Python"],
+    "frameworks": ["React", "Node.js"],
+    "tools": ["Docker", "AWS", "PostgreSQL"],
+    "other": []
+  },
+  "experience": [
+    {
+      "company": "Company Name",
+      "title": "Job Title",
+      "location": "City, Country",
+      "startDate": "2023-01",
+      "endDate": "Present",
+      "bullets": [
+        "Achievement-focused bullet with a concrete metric or outcome.",
+        "Another bullet describing scope, technology, and impact."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Project Name",
+      "description": "One-line description.",
+      "technologies": ["Tech1", "Tech2"],
+      "link": ""
+    }
+  ],
+  "education": [
+    {
+      "institution": "University Name",
+      "degree": "Degree, Field of Study",
+      "location": "City, Country",
+      "startDate": "2018-09",
+      "endDate": "2022-06"
+    }
+  ],
+  "certifications": []
+}
